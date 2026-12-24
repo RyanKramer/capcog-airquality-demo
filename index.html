@@ -1,0 +1,425 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CAPCOG Air Quality Monitoring Data System — Interactive Prototype by DynamicDuo LLC</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <a href="#main-content" class="skip-link">Skip to main content</a>
+
+  <!-- Prototype Attribution & WCAG 2.2 AA / ADA Title II Accessibility Toolbar -->
+  <div class="top-utility-bar" role="region" aria-label="Prototype information and accessibility toolbar">
+    <div class="top-utility-inner">
+      <div class="proto-badge">
+        <span class="proto-dot" aria-hidden="true"></span>
+        <span>Interactive Prototype by <a href="https://dynamicduo.io" target="_blank" rel="noopener">DynamicDuo LLC</a> — Built for Capital Area Council of Governments (CAPCOG) RFP</span>
+      </div>
+      <div class="a11y-controls" role="toolbar" aria-label="Accessibility and Language Controls">
+        <button id="btn-lang" class="a11y-btn" aria-pressed="false" title="Toggle English / Español">ES / Español</button>
+        <button id="btn-contrast" class="a11y-btn" aria-pressed="false">High Contrast</button>
+        <button id="btn-text-size" class="a11y-btn" aria-pressed="false">Text: 100%</button>
+        <button id="btn-motion" class="a11y-btn" aria-pressed="false">Reduce Motion</button>
+        <button id="btn-table-mode" class="a11y-btn" aria-pressed="false">Accessible Table View</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Brand Header & Primary Navigation -->
+  <header class="site-header">
+    <div class="header-inner">
+      <div class="header-top">
+        <div class="brand-lockup">
+          <div class="brand-emblem" aria-hidden="true">AQ</div>
+          <div>
+            <h1 class="brand-title" id="hdr-title">CAPCOG Regional Air Quality Data System</h1>
+            <p class="brand-sub" id="hdr-sub">10-County Central Texas Ambient Monitoring Network • Task 1 DAS &amp; Task 2 Public Portal</p>
+          </div>
+        </div>
+        <div class="header-telemetry" aria-label="Live Network Status">
+          <div class="telemetry-pill">
+            <span class="lbl">CAMS Stations Online</span>
+            <span class="val" id="hdr-online">11 / 11 Active</span>
+          </div>
+          <div class="telemetry-pill">
+            <span class="lbl">Community Sensors</span>
+            <span class="val">11 OK • 1 Suppressed</span>
+          </div>
+          <div class="telemetry-pill">
+            <span class="lbl">TCEQ / EPA AirNow</span>
+            <span class="val" style="color:#5EEAD4">● Synced 14:00 CST</span>
+          </div>
+        </div>
+      </div>
+
+      <nav class="nav-tabs" role="tablist" aria-label="System Views">
+        <button class="nav-tab" role="tab" aria-selected="true" aria-controls="view-public" id="tab-public" data-view="public">
+          <span data-i18n="tabPublic">Public Air Quality Dashboard</span>
+          <span class="tab-badge">Task 2</span>
+        </button>
+        <button class="nav-tab" role="tab" aria-selected="false" aria-controls="view-qaqc" id="tab-qaqc" data-view="qaqc">
+          <span>QA/QC Validation Console</span>
+          <span class="tab-badge">Task 1</span>
+        </button>
+        <button class="nav-tab" role="tab" aria-selected="false" aria-controls="view-trends" id="tab-trends" data-view="trends">
+          <span>Historical Trends &amp; NAAQS</span>
+          <span class="tab-badge">2022–2026</span>
+        </button>
+        <button class="nav-tab" role="tab" aria-selected="false" aria-controls="view-ingestion" id="tab-ingestion" data-view="ingestion">
+          <span>Ingestion &amp; Equipment Health</span>
+          <span class="tab-badge">11 CAMS</span>
+        </button>
+        <button class="nav-tab" role="tab" aria-selected="false" aria-controls="view-special" id="tab-special" data-view="special">
+          <span>Special Projects &amp; Bus Data</span>
+          <span class="tab-badge">Optional</span>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main-content" class="main-wrap">
+
+    <!-- ==================== VIEW 1: PUBLIC AIR QUALITY DASHBOARD (TASK 2) ==================== -->
+    <section id="view-public" class="view-panel active" role="tabpanel" aria-labelledby="tab-public">
+      <div class="kpi-grid" id="public-kpis"></div>
+
+      <div class="controls-bar" role="region" aria-label="Map and Dashboard Filters">
+        <label>
+          <span data-i18n="lblPollutant">Pollutant:</span>
+          <select id="pub-pollutant">
+            <option value="aqi">Combined EPA AQI</option>
+            <option value="o3">Ozone (O3, ppb)</option>
+            <option value="pm25">Fine Particulate (PM2.5, µg/m³)</option>
+          </select>
+        </label>
+        <label><input type="checkbox" id="toggle-cams" checked /> CAMS Regulatory Stations (11)</label>
+        <label><input type="checkbox" id="toggle-sensors" checked /> Community PurpleAir Sensors (12)</label>
+        <label><input type="checkbox" id="toggle-epa-corr" checked /> Apply EPA RH Correction (Sensors)</label>
+        <label><input type="checkbox" id="toggle-bus" /> CapMetro EV Bus Rapid 837 Overlay</label>
+        <div style="margin-left:auto; display:flex; gap:8px; flex-wrap:wrap;">
+          <button class="btn btn-sm" id="btn-pub-csv">⬇ Export Public CSV</button>
+          <button class="btn btn-sm" id="btn-pub-json">⬇ Export JSON</button>
+          <button class="btn btn-sm btn-primary" id="btn-embed-widget">&lt;/&gt; Embed Widget</button>
+        </div>
+      </div>
+
+      <div class="callout" id="sensor-disclaimer">
+        <strong>Data Validation &amp; Sensor Transparency (WCAG 2.1 AA):</strong> Solid hexagon markers represent CAPCOG regulatory-grade <strong>CAMS</strong> stations (data labeled <em>Quality-Assured</em> or <em>Preliminary</em>). Dashed circular markers represent <strong>Community PurpleAir Sensors</strong> (2-min packets averaged to 1-hr NowCast; strictly segregated from TCEQ/EPA submissions). Sensors failing Channel A/B agreement (&gt;5 µg/m³ divergence) are automatically suppressed.
+      </div>
+
+      <div class="grid-2">
+        <!-- Left: 10-County Interactive Map -->
+        <div class="card">
+          <div class="card-head">
+            <div>
+              <h2 class="card-title" data-i18n="mapTitle">10-County Central Texas Monitoring Network</h2>
+              <p class="card-sub">Click any regulatory CAMS station or community sensor to inspect real-time telemetry, equipment, and 24-hr trends.</p>
+            </div>
+            <span class="status-chip chip-qa">● Non-Color Symbols Active</span>
+          </div>
+          <div class="map-wrap" id="regional-map-container"></div>
+          <div class="map-legend" aria-label="Map Legend">
+            <span class="legend-item"><strong style="color:#047857">●</strong> Good (0–50)</span>
+            <span class="legend-item"><strong style="color:#92400E">▲</strong> Moderate (51–100)</span>
+            <span class="legend-item"><strong style="color:#9A3412">◆</strong> USG (101–150)</span>
+            <span class="legend-item">⬡ Solid Hex = CAMS Regulatory</span>
+            <span class="legend-item">◌ Dashed Circle = Community Sensor</span>
+            <span class="legend-item" style="color:#0284C7">━━ CapMetro EV Bus Corridor</span>
+          </div>
+        </div>
+
+        <!-- Right: Selected Station Deep Dive -->
+        <div class="card" id="station-detail-card" aria-live="polite"></div>
+      </div>
+
+      <!-- Accessible Tabular Equivalent (Always available / highlighted when Accessible Table View toggled) -->
+      <div class="card" style="margin-top:18px;" id="public-table-card">
+        <div class="card-head">
+          <div>
+            <h2 class="card-title">All 11 CAPCOG CAMS Stations — Accessible Tabular View</h2>
+            <p class="card-sub">Screen-reader-accessible equivalent of the regional map with AQI category, non-color symbol, validation status, and meteorology.</p>
+          </div>
+        </div>
+        <div class="table-wrap" id="public-stations-table"></div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 2: QA/QC DATA REVIEW & VALIDATION CONSOLE (TASK 1) ==================== -->
+    <section id="view-qaqc" class="view-panel" role="tabpanel" aria-labelledby="tab-qaqc">
+      <div class="callout navy">
+        <strong>Strict Database Segregation Enforced:</strong> You are reviewing the <code>cams_regulatory_hourly</code> schema (eligible for TCEQ LEADS &amp; EPA AirNow/AQS submission). Community PurpleAir sensor streams reside in an isolated <code>community_sensor_staging</code> schema and can never mix into regulatory exports.
+      </div>
+
+      <div class="kpi-grid" id="qaqc-kpis"></div>
+
+      <div class="controls-bar">
+        <label>Station:
+          <select id="qa-filter-station">
+            <option value="ALL">All 11 CAMS Stations</option>
+          </select>
+        </label>
+        <label>Flag Type:
+          <select id="qa-filter-flag">
+            <option value="ALL">All Records</option>
+            <option value="ANOMALY">Anomalies Only (Drift / Spike / Flatline / Cal)</option>
+            <option value="CLEAN">Clean Only</option>
+          </select>
+        </label>
+        <label>Status:
+          <select id="qa-filter-status">
+            <option value="ALL">All Statuses</option>
+            <option value="Pending">Pending Review</option>
+            <option value="Approved">Approved (Valid)</option>
+            <option value="Flagged">Flagged / Nullified</option>
+          </select>
+        </label>
+        <div style="margin-left:auto; display:flex; gap:8px; flex-wrap:wrap;">
+          <button class="btn btn-sm btn-teal" id="btn-bulk-approve">✓ Bulk Approve Clean</button>
+          <button class="btn btn-sm btn-primary" id="btn-export-aqs">⬇ Export EPA AQS (.txt)</button>
+          <button class="btn btn-sm" id="btn-export-qa-csv">⬇ Export TCEQ CSV</button>
+          <button class="btn btn-sm" id="btn-export-qa-json">⬇ JSON</button>
+          <button class="btn btn-sm" id="btn-reset-qa" title="Reset demo validation state">↺ Reset Demo State</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <h2 class="card-title">Hourly Regulatory Record Validation Queue</h2>
+            <p class="card-sub">One-click Approve, Flag/Nullify, or Annotate with EPA qualifier codes. Changes persist locally and write to the immutable audit trail.</p>
+          </div>
+        </div>
+        <div class="table-wrap" id="qaqc-table-wrap"></div>
+      </div>
+
+      <div class="grid-equal" style="margin-top:18px;">
+        <!-- Immutable Audit Trail -->
+        <div class="card">
+          <div class="card-head">
+            <div>
+              <h2 class="card-title">Immutable QA/QC Audit Trail</h2>
+              <p class="card-sub">Every manual override, EPA null code, and calibration annotation is cryptographically timestamped.</p>
+            </div>
+            <span class="status-chip chip-qa" id="audit-count-badge">0 entries</span>
+          </div>
+          <div class="audit-list" id="audit-log-list"></div>
+        </div>
+
+        <!-- Integrated Electronic Operator Logbook -->
+        <div class="card">
+          <div class="card-head">
+            <div>
+              <h2 class="card-title">Electronic Site &amp; Operator Logbook</h2>
+              <p class="card-sub">Field maintenance, BAM tape swaps, and calibration audit notes tied directly to station records.</p>
+            </div>
+          </div>
+          <form id="operator-log-form" style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:12px;">
+            <select id="oplog-station" required></select>
+            <select id="oplog-cat">
+              <option value="Maintenance">Maintenance</option>
+              <option value="Calibration">Calibration</option>
+              <option value="Audit">Flow / Zero Audit</option>
+              <option value="Speciated PM">Speciated PM</option>
+            </select>
+            <input type="text" id="oplog-note" placeholder="Enter field operator note (e.g., replaced inlet filter, verified T703 span)..." style="grid-column:1 / -1;" required />
+            <button type="submit" class="btn btn-primary btn-sm" style="grid-column:1 / -1; justify-content:center;">+ Append Signed Operator Log Entry</button>
+          </form>
+          <div class="audit-list" id="operator-log-list"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 3: HISTORICAL TRENDS & REGULATORY REPORTING (2022-2026) ==================== -->
+    <section id="view-trends" class="view-panel" role="tabpanel" aria-labelledby="tab-trends">
+      <div class="kpi-grid" id="trends-kpis"></div>
+
+      <div class="controls-bar">
+        <label>Regulatory Standard:
+          <select id="trend-metric">
+            <option value="o3">8-Hour Ozone Design Value (ppb) vs. 70 ppb NAAQS</option>
+            <option value="pm25">Annual PM2.5 Design Value (µg/m³) vs. 9.0 µg/m³ NAAQS</option>
+          </select>
+        </label>
+        <div style="margin-left:auto; display:flex; gap:8px; flex-wrap:wrap;">
+          <button class="btn btn-sm" id="btn-trend-csv">⬇ Export Design Value CSV</button>
+          <button class="btn btn-sm btn-primary" id="btn-print-report">🖨 Print / Save Regulatory Summary</button>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-head">
+            <div>
+              <h2 class="card-title" id="trend-chart-title">Multi-Year 8-Hour Ozone Design Values (2022–2026)</h2>
+              <p class="card-sub">3-year average of annual 4th-highest daily maximum 8-hour ozone concentrations across Austin-Round Rock-San Marcos MSA.</p>
+            </div>
+            <span class="status-chip chip-flag">NAAQS Limit: 70 ppb</span>
+          </div>
+          <div class="chart-box" id="trend-chart-container"></div>
+          <div id="trend-station-toggles" style="display:flex; flex-wrap:wrap; gap:8px; margin-top:12px;"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <div>
+              <h2 class="card-title">Attainment Summary &amp; EPA Completeness Table</h2>
+              <p class="card-sub">Ready for Clean Air Coalition Advisory Committee (CACAC) &amp; TCEQ annual review.</p>
+            </div>
+          </div>
+          <div class="table-wrap" id="trend-summary-table"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 4: DATA INGESTION & EQUIPMENT HEALTH (TASK 1) ==================== -->
+    <section id="view-ingestion" class="view-panel" role="tabpanel" aria-labelledby="tab-ingestion">
+      <div class="kpi-grid">
+        <div class="kpi-card">
+          <div class="kpi-label">Active Polling Engine</div>
+          <div class="kpi-value">Hybrid DAS</div>
+          <div class="kpi-meta">Cloud + Local CR1000X/CR350 Buffer</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">TCEQ LEADS Push</div>
+          <div class="kpi-value" id="tceq-status-val">Healthy</div>
+          <div class="kpi-meta" id="tceq-last-push">Last push: 14:00:08 CST (11/11 sites)</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">EPA AirNow Feed</div>
+          <div class="kpi-value" id="airnow-status-val">Healthy</div>
+          <div class="kpi-meta" id="airnow-last-push">Last push: 14:00:12 CST (Hourly AQObs)</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Legacy ENVIdas Migration</div>
+          <div class="kpi-value">100% Verified</div>
+          <div class="kpi-meta">2010–2026 Checksum &amp; Metadata Parity</div>
+        </div>
+      </div>
+
+      <div class="controls-bar">
+        <button class="btn btn-sm btn-primary" id="btn-sim-outage">⚡ Simulate Cellular Outage &amp; Buffer Backfill</button>
+        <button class="btn btn-sm btn-teal" id="btn-test-push">↑ Trigger Test TCEQ / AirNow Push</button>
+        <span id="sim-status-msg" class="mono" style="font-size:0.78rem; color:var(--navy-mid); margin-left:8px;">All 11 Campbell dataloggers streaming nominally at 1-min cadence.</span>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <h2 class="card-title">CAPCOG 2026 Monitoring Equipment Inventory &amp; Live Logger Health</h2>
+            <p class="card-sub">Exact hardware inventory across all 11 CAMS stations (Campbell CR1000X/CR350, Thermo 49i/49iQ/42i, MET ONE BAM 1022 &amp; Super SASS, Teledyne T703).</p>
+          </div>
+        </div>
+        <div class="table-wrap" id="equipment-matrix-table"></div>
+      </div>
+
+      <div class="grid-equal" style="margin-top:18px;">
+        <!-- Community Sensor Channel A/B QA & EPA Correction Sandbox -->
+        <div class="card">
+          <div class="card-head">
+            <div>
+              <h2 class="card-title">PurpleAir Dual-Channel QA &amp; EPA Correction Calculator</h2>
+              <p class="card-sub">Interactive verification of CAPCOG Community Sensor QAPP rules (Channel A vs. B agreement &amp; EPA Barkjohn RH formula).</p>
+            </div>
+          </div>
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-bottom:12px;">
+            <div>
+              <label for="calc-cha" style="font-size:0.78rem; font-weight:600; display:block;">Channel A Raw PM2.5 (µg/m³): <span id="val-cha" class="mono">18.4</span></label>
+              <input type="range" id="calc-cha" min="0" max="80" step="0.5" value="18.4" style="width:100%;" />
+            </div>
+            <div>
+              <label for="calc-chb" style="font-size:0.78rem; font-weight:600; display:block;">Channel B Raw PM2.5 (µg/m³): <span id="val-chb" class="mono">17.8</span></label>
+              <input type="range" id="calc-chb" min="0" max="80" step="0.5" value="17.8" style="width:100%;" />
+            </div>
+            <div style="grid-column:1 / -1;">
+              <label for="calc-rh" style="font-size:0.78rem; font-weight:600; display:block;">Relative Humidity (%): <span id="val-rh" class="mono">52%</span></label>
+              <input type="range" id="calc-rh" min="10" max="95" step="1" value="52" style="width:100%;" />
+            </div>
+          </div>
+          <div id="calc-output" class="callout" style="margin-bottom:0;"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <div>
+              <h2 class="card-title">Community Sensor Fleet Status (12 Nodes)</h2>
+              <p class="card-sub">Isolated from CAMS schema; automatic suppression when |Ch A − Ch B| &gt; 5 µg/m³ and &gt; 70% relative diff.</p>
+            </div>
+          </div>
+          <div class="table-wrap" style="max-height:250px; overflow-y:auto;" id="sensor-health-table"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 5: SPECIAL PROJECTS & CAPMETRO BUS DATA (OPTIONAL) ==================== -->
+    <section id="view-special" class="view-panel" role="tabpanel" aria-labelledby="tab-special">
+      <div class="callout">
+        <strong>Optional Task 2 Deliverables Demonstrated:</strong> Includes CapMetro Electric Bus Mobile Monitoring (O3/NO2 &amp; PM2.5 QAPPs), East Austin Speciated PM2.5 (MET ONE Super SASS), Central Texas Vertical Ozonesonde Launch Profiles, and an integrated Researcher Data Request Portal.
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-head">
+            <div>
+              <h2 class="card-title">Special Air Quality Studies Catalog</h2>
+              <p class="card-sub">Metadata, sampling schedules, and direct downloads or structured CAPCOG data request workflow.</p>
+            </div>
+          </div>
+          <div id="special-projects-list" style="display:flex; flex-direction:column; gap:12px;"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <div>
+              <h2 class="card-title">Vertical Ozonesonde Ascent Profile (Sample Launch)</h2>
+              <p class="card-sub">Central Texas Ozone Episode • 0–12 km AGL vertical ozone profile (ppb) — TCEQ Rider 7 Study.</p>
+            </div>
+          </div>
+          <div class="chart-box" id="ozonesonde-chart"></div>
+          <div style="margin-top:16px; border-top:1px solid var(--border); padding-top:14px;">
+            <h3 class="card-title" style="font-size:0.95rem; margin-bottom:8px;">Structured Researcher Data Request Portal</h3>
+            <form id="data-request-form" style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+              <input type="text" id="req-name" placeholder="Researcher / Agency Name" required />
+              <input type="email" id="req-email" placeholder="Email Address" required />
+              <select id="req-dataset" style="grid-column:1 / -1;">
+                <option value="CapMetro Mobile Bus O3/PM2.5 (2026)">CapMetro Mobile Bus O3/PM2.5 (2026)</option>
+                <option value="East Austin Speciated PM2.5 (Super SASS)">East Austin Speciated PM2.5 (Super SASS)</option>
+                <option value="Central Texas Ozonesonde Profiles (2025–2026)">Central Texas Ozonesonde Profiles (2025–2026)</option>
+              </select>
+              <textarea id="req-purpose" rows="2" placeholder="Intended research / regulatory use &amp; preferred date range..." style="grid-column:1 / -1;" required></textarea>
+              <button type="submit" class="btn btn-primary btn-sm" style="grid-column:1 / -1; justify-content:center;">Submit Structured Data Request to CAPCOG</button>
+            </form>
+            <div id="req-confirmation" style="margin-top:10px;"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Modal for Annotation / Embed Widget -->
+  <div class="modal-backdrop" id="app-modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="modal-card">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+        <h3 id="modal-title" class="card-title">Modal</h3>
+        <button class="btn btn-sm" id="modal-close" aria-label="Close modal">✕</button>
+      </div>
+      <div id="modal-body"></div>
+    </div>
+  </div>
+
+  <footer class="site-footer">
+    <div>
+      <strong>Capital Area Council of Governments (CAPCOG)</strong> — Air Quality Monitoring Data System Prototype • Austin-Round Rock-San Marcos MSA &amp; 10-County Region
+    </div>
+    <div>
+      Interactive Prototype by <a href="https://dynamicduo.io" target="_blank" rel="noopener">DynamicDuo LLC</a> • WCAG 2.1 Level AA / ADA Title II Compliant • Sample Telemetry for RFP Evaluation
+    </div>
+  </footer>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>
