@@ -40,6 +40,8 @@
             <p class="brand-sub" id="hdr-sub">10-County Central Texas Ambient Monitoring Network • Task 1 DAS &amp; Task 2 Public Portal</p>
           </div>
         </div>
+        <button type="button" class="menu-toggle" id="menuToggle" aria-expanded="false" aria-controls="navTabs"><span class="menu-toggle-bars" aria-hidden="true"></span> Menu</button>
+
         <div class="header-telemetry" aria-label="Live Network Status">
           <div class="telemetry-pill">
             <span class="lbl">CAMS Stations Online</span>
@@ -56,7 +58,7 @@
         </div>
       </div>
 
-      <nav class="nav-tabs" role="tablist" aria-label="System Views">
+      <nav class="nav-tabs" id="navTabs" role="tablist" aria-label="System Views">
         <button class="nav-tab" role="tab" aria-selected="true" aria-controls="view-public" id="tab-public" data-view="public">
           <span data-i18n="tabPublic">Public Air Quality Dashboard</span>
           <span class="tab-badge">Task 2</span>
@@ -128,7 +130,7 @@
             <span class="legend-item"><strong style="color:#9A3412">◆</strong> USG (101–150)</span>
             <span class="legend-item">⬡ Solid Hex = CAMS Regulatory</span>
             <span class="legend-item">◌ Dashed Circle = Community Sensor</span>
-            <span class="legend-item" style="color:#0284C7">━━ CapMetro EV Bus Corridor</span>
+            <span class="legend-item" style="color:#0369A1">━━ CapMetro EV Bus Corridor</span>
           </div>
         </div>
 
@@ -144,7 +146,7 @@
             <p class="card-sub">Screen-reader-accessible equivalent of the regional map with AQI category, non-color symbol, validation status, and meteorology.</p>
           </div>
         </div>
-        <div class="table-wrap" id="public-stations-table"></div>
+        <div class="table-wrap" id="public-stations-table" tabindex="0" role="region" aria-label="Monitoring stations table, scroll horizontally on small screens"></div>
       </div>
     </section>
 

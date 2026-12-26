@@ -472,3 +472,25 @@ tbody tr:hover { background: #F8FAFC; }
   body { background: #fff; font-size: 11pt; }
   .card { box-shadow: none; border: 1px solid #999; break-inside: avoid; }
 }
+
+/* Mobile polish: single-row brand header with Menu drawer for section tabs, compact utility bar */
+.menu-toggle { display: none; }
+@media (max-width: 860px) {
+  .site-header { position: relative; }
+  .header-top { display: flex; flex-wrap: nowrap; align-items: center; gap: 10px; }
+  .header-top .brand-lockup { min-width: 0; flex: 1 1 auto; }
+  .menu-toggle { display: inline-flex; align-items: center; gap: 7px; flex: none; margin-left: auto; min-height: 40px; padding: 6px 14px; border-radius: 999px; border: 1.5px solid #5EEAD4; background: rgba(94,234,212,.12); color: #fff; font: inherit; font-weight: 700; font-size: 0.9rem; cursor: pointer; }
+  .menu-toggle-bars { display: inline-block; width: 14px; height: 2px; background: currentColor; box-shadow: 0 -4px 0 currentColor, 0 4px 0 currentColor; margin: 4px 0; }
+  .header-telemetry { display: none; }
+  .nav-tabs { display: none; flex-direction: column; flex-wrap: nowrap; gap: 2px; margin: 0; padding: 6px 12px 12px; }
+  .nav-tabs.is-open { display: flex; }
+  .nav-tab { justify-content: space-between; width: 100%; min-height: 44px; border-radius: 8px; text-align: left; }
+  .top-utility-inner { flex-direction: column; align-items: stretch; gap: 6px; padding: 6px 14px; }
+  .proto-badge { min-width: 0; max-width: 100%; font-size: 0.76rem; }
+  .proto-badge > span:not(.proto-dot) { min-width: 0; }
+  .a11y-controls { flex-wrap: wrap; gap: 4px; }
+  .a11y-btn { white-space: nowrap; font-size: 0.74rem; padding: 3px 7px; }
+  .controls-bar label { max-width: 100%; min-width: 0; }
+  .controls-bar select { max-width: 100%; min-width: 0; }
+  .header-inner { padding-bottom: 10px; }
+}

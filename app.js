@@ -204,7 +204,7 @@ function renderRegionalMap() {
     { name: "Fayette", msa: false, pts: "538,320 668,332 660,468 518,465 552,388", lx: 605, ly: 375 }
   ];
 
-  let svg = `<svg class="map-svg" viewBox="0 0 720 510" role="img" aria-label="Interactive map of CAPCOG 10-county Central Texas air quality monitoring network">`;
+  let svg = `<svg class="map-svg" viewBox="0 0 720 510" role="group" aria-label="Interactive map of CAPCOG 10-county Central Texas air quality monitoring network">`;
   // Background subtle grid
   svg += `<defs><pattern id="grid" width="36" height="36" patternUnits="userSpaceOnUse"><path d="M 36 0 L 0 0 0 36" fill="none" stroke="#DCE8EE" stroke-width="0.7"/></pattern></defs><rect width="720" height="510" fill="url(#grid)"/>`;
 
@@ -262,7 +262,7 @@ function renderRegionalMap() {
       }).join(" ");
 
       svg += `
-        <g class="station-marker ${isSel ? "selected" : ""}" data-type="cams" data-id="${st.id}" tabindex="0" role="button" aria-label="CAMS Station ${st.name}, AQS ${st.aqs}, AQI ${st.current.aqi} ${meta.cat}">
+        <g class="station-marker ${isSel ? "selected" : ""}" data-type="cams" data-id="${st.id}" tabindex="0" role="button" aria-label="${labelVal} ${st.name}, CAMS Station, AQS ${st.aqs}, AQI ${st.current.aqi} ${meta.cat}">
           <polygon class="marker-ring" points="${hex}" fill="${meta.color}" stroke="#FFFFFF" stroke-width="2" />
           <text x="${x}" y="${y + 3.5}" text-anchor="middle" font-size="9.5" font-weight="700" font-family="JetBrains Mono" fill="#FFFFFF">${labelVal}</text>
           <text x="${x}" y="${y + 24}" text-anchor="middle" font-size="9.5" font-weight="700" fill="#0E2A3B" paint-order="stroke" stroke="#FFFFFF" stroke-width="3">${st.name}</text>
@@ -976,3 +976,22 @@ renderQaQc();
 renderTrends();
 renderIngestion();
 renderSpecialProjects();
+
+// Mobile polish: collapse dashboard section tabs into a Menu drawer
+(function () {
+  var btn = document.getElementById("menuToggle");
+  var nav = document.getElementById("navTabs");
+  if (!btn || !nav) return;
+  function setOpen(open) {
+    btn.setAttribute("aria-expanded", String(open));
+    nav.classList.toggle("is-open", open);
+  }
+  btn.addEventListener("click", function () { setOpen(btn.getAttribute("aria-expanded") !== "true"); });
+  nav.addEventListener("click", function (e) { if (e.target.closest(".nav-tab")) setOpen(false); });
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "Escape" && btn.getAttribute("aria-expanded") === "true") { setOpen(false); btn.focus(); }
+  });
+  var mq = window.matchMedia("(min-width: 861px)");
+  var onChange = function () { if (mq.matches) setOpen(false); };
+  if (mq.addEventListener) mq.addEventListener("change", onChange); else if (mq.addListener) mq.addListener(onChange);
+})();
