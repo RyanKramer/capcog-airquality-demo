@@ -511,4 +511,4 @@ tbody tr:hover { background: #F8FAFC; }
 
 /* cls-fix-capcog-grid2 */
 @media (min-width: 901px) { #view-public > .grid-2 { min-height: 540px; } #public-kpis { min-height: 118px; } }
-@media (max-width: 900px) { #public-kpis { min-height: 0; } }
+@media (max-width: 900px) { #public-kpis { min-height: 460px; } }
