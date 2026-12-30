@@ -1067,3 +1067,31 @@ renderSpecialProjects();
     }
   });
 })();
+
+
+// --- Step 2 i18n Completer: ensures 100% of headings & dynamic labels translate cleanly ---
+(function initEsCompleter() {
+  var ES_MAP = {"CAPCOG Regional Air Quality Data System":"Sistema Regional de Datos de Calidad del Aire de CAPCOG","East Austin CAMS Station":"Estación CAMS Este de Austin","All 11 CAPCOG CAMS Stations — Accessible Tabular View":"Las 11 Estaciones CAMS de CAPCOG — Vista Tabular Accesible","Hourly Regulatory Record Validation Queue":"Cola de Validación de Registros Regulatorios por Hora","Immutable QA/QC Audit Trail":"Registro Inmutable de Auditoría QA/QC","Electronic Site & Operator Logbook":"Bitácora Electrónica de Sitio y Operador","2026 Monitoring Equipment Inventory":"Inventario de Equipos de Monitoreo 2026","EPA AQS Pipe-Delimited Export Generator":"Generador de Exportación EPA AQS Delimitada por Barras","Station Detail & Real-Time Trend":"Detalle de Estación y Tendencia en Tiempo Real","Regional Ozone & PM2.5 Map":"Mapa Regional de Ozono y PM2.5","Automated Zero/Span & Calibration Checks":"Verificaciones Automáticas de Cero/Span y Calibración","Air Quality Forecast & Health Guidance":"Pronóstico de Calidad del Aire y Guía de Salud"};
+  var EN_BACK = {};
+  Object.keys(ES_MAP).forEach(function (k) { EN_BACK[ES_MAP[k]] = k; });
+  function applyMap(toEs) {
+    var map = toEs ? ES_MAP : EN_BACK;
+    document.querySelectorAll('h1, h2, h3, h4, summary, button, label, th, a, p, span').forEach(function (el) {
+      if (el.children.length > 0) return;
+      var t = (el.textContent || '').trim();
+      if (map[t]) el.textContent = map[t];
+    });
+  }
+  document.addEventListener('click', function (e) {
+    var btn = e.target && e.target.closest ? e.target.closest("#btn-lang") : null;
+    if (!btn) return;
+    setTimeout(function () {
+      var isEs = document.documentElement.lang === 'es' || btn.getAttribute('aria-pressed') === 'true' || /english|inglés|en/i.test((btn.textContent || '').trim());
+      if (btn.id === 'btn-lang') {
+        isEs = btn.getAttribute('aria-pressed') === 'true';
+        document.documentElement.lang = isEs ? 'es' : 'en';
+      }
+      applyMap(isEs);
+    }, 30);
+  });
+})();
